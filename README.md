@@ -61,16 +61,27 @@ The generated label CSV includes `review_status`, initially set to `pending`. Af
 
 ## Available evaluation results
 
-The following results are stored in `reports/model_comparison_metrics.csv` and are measured against the VADER labels in the test set:
+Hasil perbandingan performa model dari `reports/model_comparison_metrics.csv` (evaluasi terhadap label VADER pada test set):
 
-| Model | Test accuracy | Test macro F1 |
-|---|---:|---:|
-| Dummy baseline | 47.21% | 0.2138 |
-| Multinomial Naive Bayes | 57.40% | 0.4917 |
-| Complement Naive Bayes | 60.09% | 0.5524 |
-| Linear SVM | 70.84% | 0.6856 |
+| Model / Algoritma | Parameter Terbaik | CV Macro F1 | Test Accuracy | Precision (Macro) | Recall (Macro) | F1 (Macro) | F1 (Weighted) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Dummy Baseline** | `{}` | 0.2140 | 47.21% | 0.1574 | 0.3333 | 0.2138 | 0.3028 |
+| **Multinomial Naive Bayes** | `alpha: 0.05` | 0.5184 | 57.40% | 0.5714 | 0.4960 | 0.4917 | 0.5343 |
+| **Complement Naive Bayes** | `alpha: 0.2` | 0.5699 | 60.09% | 0.5674 | 0.5587 | 0.5524 | 0.5913 |
+| **Linear SVM** | `C: 2.0` | **0.7063** | **70.84%** | **0.6892** | **0.6835** | **0.6856** | **0.7063** |
 
-These results use a post-grouped holdout split and TF-IDF pipelines evaluated with group-based cross-validation. They measure agreement with VADER labels, not human-annotated sentiment.
+### Perbandingan Sentimen Komunitas: CS2 vs VALORANT
+
+Hasil evaluasi per komunitas dan prediksi distribusi sentimen pada test set menggunakan model Linear SVM (`reports/community_comparison.csv`):
+
+| Komunitas | Jumlah Sampel Uji | Akurasi | Macro F1 | % Prediksi Positif | % Prediksi Netral | % Prediksi Negatif |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **CS2** (`r/GlobalOffensive`) | 924 | 69.37% | 0.6800 | 44.16% | 33.44% | 22.40% |
+| **VALORANT** (`r/VALORANT`) | 1048 | 72.14% | 0.6814 | 54.01% | 21.09% | 24.90% |
+
+Visualisasi Confusion Matrix dan grafik perbandingan distribusi tersimpan di:
+- `reports/figures/confusion_matrices.png`
+- `reports/figures/sentiment_comparison_cs2_vs_valorant.png`
 
 ## Interpretation limitations
 
