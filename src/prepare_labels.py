@@ -14,8 +14,6 @@ OUTPUT_FIELDS = (
     "clean_text",
     "sentiment",
     "vader_compound",
-    "annotation_status",
-    "review_status",
     "comment_text",
     "comment_id",
     "post_id",
@@ -45,8 +43,8 @@ def generate_vader_labels(
         raise FileNotFoundError(f"Input CSV not found: {input_path}")
     if output_path.exists() and not overwrite:
         raise FileExistsError(
-            f"Review CSV already exists: {output_path}. "
-            "Choose another --output path or pass --overwrite after preserving any edits."
+            f"Output CSV already exists: {output_path}. "
+            "Choose another --output path or pass --overwrite to replace it."
         )
 
     with input_path.open(encoding="utf-8-sig", newline="") as source_file:
@@ -102,8 +100,6 @@ def generate_vader_labels(
                 "clean_text": text,
                 "sentiment": sentiment,
                 "vader_compound": compound,
-                "annotation_status": "auto_labeled_vader",
-                "review_status": "pending",
                 "comment_text": comment_text,
                 "comment_id": record.get("comment_id", ""),
                 "post_id": record.get("post_id", ""),
@@ -164,7 +160,7 @@ def main() -> None:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Replace an existing output file after preserving any manual edits.",
+        help="Replace an existing output file.",
     )
     args = parser.parse_args()
 
@@ -182,10 +178,7 @@ def main() -> None:
         f"(positive: {counts['positive']}, neutral: {counts['neutral']}, "
         f"negative: {counts['negative']})."
     )
-    print(
-        "VADER labels are automatic predictions; review them before using "
-        "the data for training or evaluation."
-    )
+    print("Labels were generated automatically with VADER.")
 
 
 if __name__ == "__main__":

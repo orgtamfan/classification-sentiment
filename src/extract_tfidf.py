@@ -16,7 +16,6 @@ from sklearn.model_selection import StratifiedGroupKFold
 BASE_DIR = Path(__file__).resolve().parent.parent
 INPUT_FIELDS = {"clean_text", "sentiment", "comment_id", "post_id"}
 LABELS = {"positive", "neutral", "negative"}
-REVIEW_STATUSES = {"pending", "accepted", "corrected"}
 METADATA_FIELDS = (
     "row_index",
     "game",
@@ -122,7 +121,6 @@ def extract_tfidf_features(
     if not input_rows:
         raise ValueError("Input CSV contains no data rows.")
 
-    has_review_status = "review_status" in (reader.fieldnames or ())
     records: list[dict[str, str]] = []
     skipped_empty_text = 0
     skipped_unlabeled = 0
@@ -138,13 +136,6 @@ def extract_tfidf_features(
         if comment_id in seen_comment_ids:
             raise ValueError(f"Duplicate comment_id {comment_id!r} at row {row_number}.")
         seen_comment_ids.add(comment_id)
-
-        review_status = (row.get("review_status") or "pending").strip().lower()
-        if review_status not in REVIEW_STATUSES:
-            raise ValueError(
-                f"Row {row_number} has unsupported review_status: "
-                f"{review_status!r}. Expected one of {sorted(REVIEW_STATUSES)}."
-            )
 
         text = (row.get("clean_text") or "").strip()
         sentiment = (row.get("sentiment") or "").strip().lower()
@@ -277,7 +268,6 @@ def extract_tfidf_features(
         "label_counts": label_counts,
         "train_label_counts": train_label_counts,
         "test_label_counts": test_label_counts,
-        "review_status_column_present": has_review_status,
     }
 
 
@@ -350,12 +340,5 @@ def main() -> None:
         f"Duplicate cleaned-text rows: {result['duplicate_text_rows']}; "
         f"identical texts shared across splits: {result['shared_train_test_texts']}."
     )
-    if not result["review_status_column_present"]:
-        print(
-            "review_status is absent; all rows are treated as pending review. "
-            "Human annotation metrics are not available."
-        )
-
-
 if __name__ == "__main__":
     main()
