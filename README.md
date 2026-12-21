@@ -1,4 +1,9 @@
 
+## Project Structure
+
+The project is organized into the following directories and files:
+
+```text
 classification-sentiment/
 │
 ├── data/
@@ -41,3 +46,21 @@ classification-sentiment/
 │   └── README.md
 │
 └── README.md
+```
+
+### Directory Description
+
+| Directory/File | Description |
+|---|---|
+| `data/raw/` | Contains raw Reddit comment datasets for CS2 and VALORANT. |
+| `data/processed/` | Stores cleaned comments and sentiment-labeled datasets. |
+| `data/processed/tfidf/` | Contains TF-IDF feature matrices, vectorizer, and dataset metadata. |
+| `data/slang_dict.json` | Contains slang and gaming terminology normalization mappings. |
+| `src/preprocessing/` | Contains text preprocessing implementation. |
+| `src/prepare_labels.py` | Generates sentiment labels using VADER. |
+| `src/extract_tfidf.py` | Performs train-test splitting and TF-IDF feature extraction. |
+| `src/train_and_evaluate.py` | Performs model training, hyperparameter tuning, and evaluation. |
+| `models/` | Stores trained machine learning models. |
+| `reports/` | Contains model evaluation metrics and community comparison results. |
+| `reports/figures/` | Stores generated evaluation visualizations. |
+| `README.md` | Main project documentation. |
