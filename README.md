@@ -29,7 +29,8 @@ The project compares Multinomial Naive Bayes, Complement Naive Bayes, and Linear
 19. [Output Files](#output-files)
 20. [Research Limitations](#research-limitations)
 21. [Future Improvements](#future-improvements)
-22. [Conclusion](#conclusion)
+22. [Reproducibility Notes](#reproducibility-notes)
+23. [Conclusion](#conclusion)
 
 ---
 
@@ -110,6 +111,25 @@ Depending on the available source records, the dataset contains information such
 - `author`
 
 The `comment_text` field is the primary text input for sentiment analysis.
+
+### Required Input Schema
+
+To run the pipeline with a new dataset, place one or more `*_raw.json` files in
+`data/raw/`. Each file must be a JSON array (or JSON records readable by
+Pandas) with these fields:
+
+| Field | Required | Purpose |
+|---|---:|---|
+| `game` | Yes | Community/game label, for example `CS2` or `VALORANT`. |
+| `post_id` | Yes | Groups comments during splitting to prevent post-level leakage. |
+| `comment_id` | Yes | Unique identifier used for duplicate detection. |
+| `comment_text` | Yes | Raw text analyzed for sentiment. |
+| `subreddit` | No | Included in processed outputs when available. |
+| `post_title`, `comment_score`, `comment_created_at`, `author` | No | Preserved as metadata when available. |
+
+`comment_id` and `post_id` must not be empty. Duplicate `comment_id` values are
+removed only when their game, post, and text values agree; conflicting duplicates
+stop the pipeline so that source-data issues can be corrected.
 
 ## Technologies and Libraries
 
@@ -508,11 +528,15 @@ The project generates visualizations to support the evaluation and interpretatio
 
 Displays the confusion matrices for the evaluated classification models.
 
+![Confusion matrices for the evaluated models](reports/figures/confusion_matrices.png)
+
 ### Community Sentiment Comparison
 
 `reports/figures/sentiment_comparison_cs2_vs_valorant.png`
 
 Displays the predicted sentiment distribution for the CS2 and VALORANT test subsets.
+
+![Predicted sentiment distribution: CS2 versus VALORANT](reports/figures/sentiment_comparison_cs2_vs_valorant.png)
 
 ## Installation and Setup
 
@@ -543,10 +567,13 @@ python -m venv .venv
 ```bash
 python -m pip install --upgrade pip
 
-python -m pip install pandas numpy scipy scikit-learn joblib matplotlib seaborn nltk vaderSentiment
+python -m pip install -r requirements.txt
 ```
 
 The preprocessing module automatically downloads the required NLTK resources if they are missing.
+
+If you do not use the requirements file, install `pandas`, `numpy`, `scipy`,
+`scikit-learn`, `joblib`, `matplotlib`, `seaborn`, `nltk`, and `vaderSentiment`.
 
 ## How to Run
 
@@ -597,6 +624,33 @@ This performs:
 - Confusion matrix generation.
 - Community sentiment comparison.
 - Report generation.
+
+### Command-Line Options
+
+The labeling and TF-IDF stages accept options for alternate inputs and
+reproducible experiments. View the complete help at any time:
+
+```bash
+python -m src.prepare_labels --help
+python -m src.extract_tfidf --help
+```
+
+Common examples:
+
+```bash
+# Write labels to another file and use custom VADER thresholds.
+python -m src.prepare_labels --output data/processed/labels_custom.csv --positive-threshold 0.10 --negative-threshold -0.10
+
+# Re-create the default labels deliberately. This replaces the output file.
+python -m src.prepare_labels --overwrite
+
+# Use a different seed, test proportion, and vocabulary limit.
+python -m src.extract_tfidf --random-state 7 --test-size 0.2 --max-features 15000
+```
+
+Keep a copy of any manually reviewed label file before using `--overwrite`.
+The preprocessing, TF-IDF, training, and report stages write to their default
+output paths, so rerunning them updates the existing artifacts.
 
 ## Making Predictions
 
@@ -714,6 +768,19 @@ Potential research and technical improvements include:
 - Explore temporal sentiment analysis to investigate changes in player opinions over time.
 
 These improvements can strengthen the reliability and research contribution of the project.
+
+## Reproducibility Notes
+
+- The default train/test split uses `random_state=42`; record any changed seed
+  alongside the generated reports.
+- Grouped splitting uses `post_id`, so the exact row ratio can differ slightly
+  from the requested 80/20 target while keeping posts isolated between sets.
+- Training uses the labels present in `sentiment_labels_vader.csv`. If labels
+  are manually corrected, rerun TF-IDF extraction and model training before
+  interpreting the reports.
+- The committed results and model artifacts correspond to the dataset included
+  in this repository. Changing raw data, labels, package versions, or split
+  parameters can change the metrics.
 
 ## Conclusion
 

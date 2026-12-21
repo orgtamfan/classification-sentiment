@@ -1,0 +1,9 @@
+pandas>=1.5
+numpy>=1.23
+scipy>=1.9
+scikit-learn>=1.1
+joblib>=1.2
+matplotlib>=3.6
+seaborn>=0.12
+nltk>=3.8.2
+vaderSentiment>=3.3.2
